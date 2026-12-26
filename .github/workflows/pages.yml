@@ -1,0 +1,54 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master' && github.repository == 'harshvarddhantiwari/harshvarddhantiwari.github.io'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Require the default Pages address
+        env:
+          ACTUAL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          expected="https://harshvarddhantiwari.github.io"
+          [[ "${ACTUAL%/}" == "$expected" ]] || { echo 'Check inherited Pages domain or base path'; exit 1; }
+          echo "PAGES_URL=$expected/" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run audit:output
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

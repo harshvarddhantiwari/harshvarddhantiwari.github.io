@@ -1,0 +1,12 @@
+---
+import type { Project } from '../data/portfolio';
+import TechnologyBadge from './TechnologyBadge.astro';
+import Icon from './Icon.astro';
+interface Props { project: Project; }
+const {project}=Astro.props;
+---
+<article class:list={['project-card',`project-${project.art}`]} aria-labelledby={`project-${project.number}`}>
+  <div class="project-number" aria-hidden="true">{project.number}</div>
+  <div class="project-copy"><p class="project-category">{project.category}</p><h3 id={`project-${project.number}`}>{project.title}</h3><p class="project-description">{project.description}</p><div class="badge-list">{project.technologies.map(name=><TechnologyBadge name={name} />)}</div><div class="project-links">{project.links.map(link=><a href={link.href}>{link.label}<Icon name="arrow" size={16} /></a>)}{project.note&&<p class="project-private"><Icon name="lock" size={14}/>{project.note}</p>}</div></div>
+  <div class="project-art" aria-hidden="true"><span class="art-caption">Concept illustration</span><div class="art-window"><span class="art-window-top"><i></i><i></i><i></i></span><span class="art-symbol"><Icon name={project.art==='cloud'?'cloud':project.art==='deployment'?'workflow':project.art==='healthcare'?'globe':'code'} size={35}/></span><span class="art-title">{project.artTitle}</span><div class="art-labels">{project.artLabels.map(label=><span>{label}</span>)}</div><span class="art-rule"></span><span class="art-rule short"></span></div></div>
+</article>

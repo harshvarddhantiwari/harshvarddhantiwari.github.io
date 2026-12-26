@@ -1,0 +1,9 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ExperienceEntry from './ExperienceEntry.astro';
+import { experiences } from '../data/portfolio';
+---
+<section id="experience" class="page-section experience-section" aria-labelledby="experience-title" data-nav-section tabindex="-1">
+  <SectionHeading number="02" label="Experience" title="Work, in practice." description="Production websites, connected workflows, and an understanding of the people using them." id="experience-title" />
+  <div class="experience-list">{experiences.map((experience,index)=><ExperienceEntry experience={experience} index={index} />)}</div>
+</section>

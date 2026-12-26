@@ -1,0 +1,79 @@
+---
+import { profile } from '../data/profile';
+import Icon from './Icon.astro';
+import { projectTypes, budgetRanges, budgetCurrency } from '../data/contact';
+---
+<dialog id="contact-dialog" class="contact-dialog glass" aria-labelledby="contact-title" aria-describedby="contact-intro">
+  <button type="button" class="dialog-close icon-button" aria-label="Close contact dialog"><Icon name="close" size={20} /></button>
+  <div class="dialog-content">
+  <div class="dialog-heading"><span class="dialog-eyebrow"><span></span> A CONVERSATION STARTS HERE</span><h2 id="contact-title">What are you thinking?</h2><p id="contact-intro">Online submission is disabled. <a style="text-decoration:underline" href={`mailto:${profile.publicEmail}`}>Email me directly</a> to discuss your project. Form details won’t transfer.</p></div>
+  <form id="contact-form" method="dialog" novalidate>
+    <fieldset class="contact-fields">
+      <legend class="sr-only">Project enquiry details</legend>
+      <div class="field-row"><div class="field"><label for="full-name">Full name <span aria-hidden="true">*</span></label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name" aria-describedby="full-name-error" /><span id="full-name-error" class="field-error"></span></div><div class="field"><label for="email-address">Email address <span aria-hidden="true">*</span></label><input id="email-address" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="email-address-error" /><span id="email-address-error" class="field-error"></span></div></div>
+      <div class="field-row"><div class="field"><label for="project-type">Project type <span aria-hidden="true">*</span></label><select id="project-type" name="projectType" required aria-describedby="project-type-error"><option value="">Select a project type</option>{projectTypes.map(type=><option value={type}>{type}</option>)}</select><span id="project-type-error" class="field-error"></span></div><div class="field"><label for="budget-range">Budget range <span class="optional">Optional · {budgetCurrency}</span></label><select id="budget-range" name="budget" aria-describedby="budget-hint budget-error"><option value="">Not sure yet</option>{budgetRanges.slice(1).map(range=><option value={range}>{range}</option>)}</select><span id="budget-hint" class="field-hint">Optional estimate in {budgetCurrency}, not a commitment.</span><span id="budget-error" class="field-error"></span></div></div>
+      <div class="field"><label for="project-description">Tell me about your project <span aria-hidden="true">*</span></label><textarea id="project-description" name="description" rows="3" required minlength="20" maxlength="4000" placeholder="What would you like to build? A little context goes a long way." aria-describedby="description-hint project-description-error"></textarea><div class="field-foot"><span id="description-hint">20–4,000 characters. Please leave out sensitive information.</span><span id="description-count" aria-hidden="true">0 / 4,000</span></div><span id="project-description-error" class="field-error"></span></div>
+    </fieldset>
+    <p id="form-error" class="submission-error" role="alert" hidden></p>
+    <div class="form-actions"><button type="submit" class="button button-primary submit-button" disabled>Send enquiry<Icon name="arrow" size={18} /></button></div>
+  </form>
+  </div>
+</dialog>
+<script>
+  import { validateContactField, type ContactField } from '../lib/contact-validation';
+  const dialog=document.querySelector<HTMLDialogElement>('#contact-dialog')!;
+  const form=document.querySelector<HTMLFormElement>('#contact-form')!;
+  const errorBox=form.querySelector<HTMLElement>('#form-error')!;
+  const controls=Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]'));
+  let trigger:HTMLElement | null=null;
+  function reset() {
+    form.reset(); errorBox.hidden=true; errorBox.textContent='';
+    dialog.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+    dialog.querySelectorAll('.field-error').forEach(e=>e.textContent='');
+    document.querySelector('#description-count')!.textContent='0 / 4,000';
+    dialog.querySelector<HTMLElement>('.dialog-content')!.scrollTop=0;
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-contact-open]').forEach(button=>{
+    button.disabled=false;
+    button.addEventListener('click',()=>{
+      if(dialog.open)return;
+      trigger=button.closest('#mobile-menu') ? document.querySelector<HTMLElement>('.menu-toggle') : button;
+      document.dispatchEvent(new CustomEvent('contact:open'));
+      reset(); dialog.showModal(); document.documentElement.classList.add('dialog-open');
+      dialog.querySelector<HTMLAnchorElement>('#contact-intro a')!.focus();
+    });
+  });
+  dialog.querySelector('.dialog-close')!.addEventListener('click',()=>dialog.close());
+  // Native dialog handles Escape and inert background; keep explicit keyboard wrapping.
+  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('dialog-open');reset();trigger?.focus({preventScroll:true});});
+  dialog.addEventListener('keydown',event=>{
+    if(event.key!=='Tab')return;
+    const targets=Array.from(dialog.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],[tabindex="0"]')).filter(e=>!e.matches(':disabled')&&e.getClientRects().length>0);
+    const first=targets[0],last=targets.at(-1);
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+    else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first?.focus();}
+  });
+  function mark(control:typeof controls[number]) {
+    const message=validateContactField(control.name as ContactField,control.value);
+    control.setAttribute('aria-invalid',String(!!message));
+    const errorId=control.getAttribute('aria-describedby')?.split(' ').at(-1);
+    if(errorId)document.getElementById(errorId)!.textContent=message;
+    return !message;
+  }
+  controls.forEach(control=>{
+    control.addEventListener('blur',()=>mark(control));
+    control.addEventListener('input',()=>{if(control.hasAttribute('aria-invalid'))mark(control);errorBox.hidden=true;});
+    control.addEventListener('change',()=>{if(control.hasAttribute('aria-invalid'))mark(control);});
+  });
+  form.querySelector<HTMLTextAreaElement>('#project-description')!.addEventListener('input',event=>{
+    document.querySelector('#description-count')!.textContent=`${(event.target as HTMLTextAreaElement).value.length.toLocaleString()} / 4,000`;
+  });
+  // Defense in depth for implicit/programmatic submission. No endpoint or network transport exists.
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const invalid=controls.filter(control=>!mark(control));
+    errorBox.hidden=false;
+    errorBox.textContent=invalid.length ? 'Please check the highlighted fields.' : 'Online enquiries are unavailable. Please use the email link to get in touch.';
+    if(invalid.length)invalid[0].focus();else {errorBox.tabIndex=-1;errorBox.focus();}
+  });
+</script>

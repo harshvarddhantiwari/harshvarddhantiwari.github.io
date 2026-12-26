@@ -1,0 +1,25 @@
+{
+  "name": "harsh-portfolio-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "check": "astro check",
+    "build": "astro check && astro build && node scripts/prepare-preview.mjs",
+    "preview": "node scripts/serve-preview.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "audit:output": "node scripts/audit-output.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "simple-icons": "16.36.0",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

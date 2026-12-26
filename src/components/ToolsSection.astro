@@ -1,0 +1,5 @@
+---
+import TechnologyBadge from './TechnologyBadge.astro';
+import { technologyGroups } from '../data/portfolio';
+---
+<div class="tools-section" aria-labelledby="tools-title"><div class="tools-heading"><h3 id="tools-title">Tools & technologies</h3></div><div class="tools-groups">{technologyGroups.map(group=><div class="tools-group"><h4>{group.name}</h4><div class="badge-list">{group.items.map(([name,icon])=><TechnologyBadge name={name} icon={icon} />)}</div></div>)}</div></div>

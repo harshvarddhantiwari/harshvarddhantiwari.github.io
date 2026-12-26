@@ -1,0 +1,9 @@
+---
+import * as marks from 'simple-icons';
+import Icon from './Icon.astro';
+interface Props { name: string; icon?: string; }
+const {name,icon}=Astro.props;
+const fallback = name==='AWS'?'cloud':name==='ACF'?'cms':name==='REST APIs'?'api':'code';
+const mark=icon ? (marks as Record<string,{path:string}>)[icon] : undefined;
+---
+<span class="technology-badge">{icon !== undefined && (mark ? <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={mark.path} /></svg> : <Icon name={fallback} size={15} />)}{name}</span>

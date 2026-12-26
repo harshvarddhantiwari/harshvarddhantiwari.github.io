@@ -1,0 +1,59 @@
+---
+import ResumeAction from './ResumeAction.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+import { navigation } from '../data/portfolio';
+---
+<header class="site-header glass">
+  <a href="#home" class="identity" aria-label="Harsh Tiwari, home"><span class="monogram" aria-hidden="true">ht.</span><span>Harsh Tiwari</span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">{navigation.map(([id,label])=><a href={`#${id}`} data-section-link={id} class:list={{'nav-active':id==='home'}} aria-current={id==='home'?'location':undefined}>{label}</a>)}</nav>
+  <div class="header-actions"><ThemeToggle /><ResumeAction /><button class="menu-toggle icon-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu" hidden><span class="menu-open"><Icon name="menu" /></span><span class="menu-close"><Icon name="close" /></span></button></div>
+  <nav id="mobile-menu" class="mobile-menu glass" aria-label="Mobile navigation">{navigation.map(([id,label],index)=><a href={`#${id}`} data-section-link={id} aria-current={id==='home'?'location':undefined}>{label}<span aria-hidden="true">0{index+1}</span></a>)}<ResumeAction mobile /></nav>
+</header>
+<script>
+  const button=document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu=document.querySelector<HTMLElement>('#mobile-menu');
+  if(button&&menu){
+    menu.hidden=true;button.hidden=false;
+    const close=(restoreFocus=false)=>{menu.hidden=true;button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open navigation');if(restoreFocus)button.focus();};
+    button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';menu.hidden=!open;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden)close(true);});
+    document.addEventListener('click',event=>{if(event.target instanceof Node&&!menu.contains(event.target)&&!button.contains(event.target))close();});
+    document.addEventListener('focusin',event=>{if(!menu.hidden&&event.target instanceof Node&&!menu.contains(event.target)&&!button.contains(event.target))close();});
+    menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>close()));
+    document.addEventListener('contact:open',()=>close());
+    window.matchMedia('(min-width:1100px)').addEventListener('change',event=>{if(event.matches)close();});
+  }
+  const sections=Array.from(document.querySelectorAll<HTMLElement>('[data-nav-section]'));
+  const links=document.querySelectorAll<HTMLAnchorElement>('[data-section-link]');
+  function activate(id:string){links.forEach(link=>{const active=link.dataset.sectionLink===id;link.classList.toggle('nav-active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});}
+  function hashSection(){const id=location.hash.slice(1);if(sections.some(section=>section.id===id))activate(id);}
+  hashSection();window.addEventListener('hashchange',hashSection);
+  links.forEach(link=>link.addEventListener('click',()=>activate(link.dataset.sectionLink!)));
+  if('IntersectionObserver' in window){
+    let observer:IntersectionObserver;
+    const visible=new Set<HTMLElement>();
+    let footerVisible=false;
+    let readingOffset=116;
+    const reconcile=()=>{
+      if(footerVisible){activate('contact');return;}
+      const ordered=sections.filter(section=>visible.has(section));
+      const atTop=ordered.filter(section=>section.getBoundingClientRect().top<=readingOffset+24).at(-1);
+      const active=atTop||ordered[0];if(active)activate(active.id);
+    };
+    const observe=()=>{
+      observer?.disconnect();visible.clear();
+      const offset=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-offset'))||112;
+      readingOffset=offset;
+      observer=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{if(entry.isIntersecting)visible.add(entry.target as HTMLElement);else visible.delete(entry.target as HTMLElement);});
+        reconcile();
+      },{rootMargin:`-${offset}px 0px -45% 0px`,threshold:[0,.01,.1,.25,.5,.75,1]});
+      sections.forEach(section=>observer.observe(section));
+    };
+    const footer=document.querySelector('.site-footer');
+    if(footer){new IntersectionObserver(entries=>{footerVisible=entries[0].isIntersecting;reconcile();},{threshold:0}).observe(footer);}
+    observe();window.matchMedia('(max-width:1099px)').addEventListener('change',observe);
+    window.matchMedia('(max-width:599px)').addEventListener('change',observe);
+  }
+</script>

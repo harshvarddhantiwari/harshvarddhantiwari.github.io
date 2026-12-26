@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+interface Props { mobile?: boolean; }
+const { mobile=false }=Astro.props;
+---
+{profile.resumePdf ? <a class:list={['resume-action',{'resume-mobile':mobile}]} href={profile.resumePdf} download="Harshvarddhan_Tiwari_Resume.pdf"><Icon name="document" size={17}/>Resume<Icon name="download" size={15}/></a> : <span class:list={['resume-action','resume-pending',{'resume-mobile':mobile}]} role="link" aria-disabled="true" tabindex="0" aria-label="Resume PDF unavailable — awaiting the approved file"><Icon name="document" size={17}/>Resume<span class="resume-status">PDF pending</span></span>}

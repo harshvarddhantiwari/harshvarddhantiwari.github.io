@@ -1,0 +1,7 @@
+---
+interface Props { path:string; name:string; color:string; position:string; duration:number; delay:number; }
+const {path,name,color,position,duration,delay}=Astro.props;
+---
+<div class:list={['tech-tile','glass',`tech-${position}`]} data-technology={name} style={`--tech-color:${color};--float-duration:${duration}s;--float-delay:${delay}s;`} aria-hidden="true">
+  <svg width="29" height="29" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={path}/></svg>
+</div>

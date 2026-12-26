@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+import type { skills } from '../data/portfolio';
+interface Props { skill: typeof skills[number]; }
+const { skill }=Astro.props;
+---
+<article class="skill-card"><span class="skill-icon"><Icon name={skill.icon} size={25} /></span><h3>{skill.title}</h3><p>{skill.description}</p></article>

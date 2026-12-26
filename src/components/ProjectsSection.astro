@@ -1,0 +1,6 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../data/portfolio';
+---
+<section id="projects" class="page-section projects-section" aria-labelledby="projects-title" data-nav-section tabindex="-1"><SectionHeading number="04" label="Selected projects" title="Things I’ve shipped." description="Client work, cloud explorations, and a few things I’ve built along the way." id="projects-title" /><div class="projects-list">{projects.map(project=><ProjectCard project={project} />)}</div></section>

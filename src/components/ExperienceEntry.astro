@@ -1,0 +1,10 @@
+---
+import TechnologyBadge from './TechnologyBadge.astro';
+import type { Experience } from '../data/portfolio';
+interface Props { experience: Experience; index: number; }
+const {experience,index}=Astro.props;
+---
+<article class="experience-entry" aria-labelledby={`experience-role-${index}`}>
+  <div class="experience-identity"><h3 id={`experience-role-${index}`}>{experience.role}</h3><p class="experience-company">{experience.organization}</p><p class="experience-dates">{experience.dates}</p><p class="experience-location">{experience.location}</p></div>
+  <div class="experience-contributions"><ul>{experience.contributions.map(text=><li>{text}</li>)}</ul><p class="badge-label">{experience.focus ? 'Focus' : 'Technologies'}</p><div class="badge-list">{experience.technologies.map(name=><TechnologyBadge name={name} />)}</div></div>
+</article>

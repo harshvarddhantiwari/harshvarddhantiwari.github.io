@@ -1,0 +1,7 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import SkillCard from './SkillCard.astro';
+import ToolsSection from './ToolsSection.astro';
+import { skills } from '../data/portfolio';
+---
+<section id="skills" class="page-section skills-section" aria-labelledby="skills-title" data-nav-section tabindex="-1"><SectionHeading number="03" label="Skills" title="What I work with." description="From frontend interfaces to the systems and integrations behind them." id="skills-title" /><div class="skills-grid">{skills.map(skill=><SkillCard skill={skill} />)}</div><ToolsSection /></section>

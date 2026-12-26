@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+interface Props { href?: string; contact?: boolean; variant?: 'primary' | 'secondary'; icon?: 'arrow' | 'github' | 'mail'; }
+const { href, contact = false, variant = 'primary', icon = 'arrow' } = Astro.props;
+const classes = ['button', `button-${variant}`, { glass: variant === 'secondary' }];
+---
+{contact ? <button type="button" class:list={classes} data-contact-open disabled aria-haspopup="dialog"><slot /><Icon name={icon} size={18} /></button> : <a href={href} class:list={classes}><slot /><Icon name={icon} size={18} /></a>}

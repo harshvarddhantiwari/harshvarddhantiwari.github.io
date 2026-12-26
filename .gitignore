@@ -1,12 +1,14 @@
-# Local Site Directories
-_site/
-.sass-cache/
-.jekyll-cache/
-.jekyll-metadata
-
-# Ruby Gems
-.bundle
-Gemfile.lock
-
-# Log Files
+node_modules/
+dist/
+.astro/
+.env*
+.DS_Store
+/review/
+/docs/
+/*.pdf
+/src/assets/portrait.jpg
+/src/assets/harsh.webp
+*.pem
+*.key
+.npmrc
 *.log

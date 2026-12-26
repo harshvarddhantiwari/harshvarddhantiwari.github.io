@@ -1,0 +1,17 @@
+---
+import GlassButton from './GlassButton.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+<section id="contact" class="page-section contact-section" aria-labelledby="contact-section-title" data-nav-section tabindex="-1">
+  <p class="section-label">Let’s connect</p>
+  <h2 id="contact-section-title">Have something in mind?<span>Let’s make it happen.</span></h2>
+  <p class="contact-invitation">Have a project, an idea, or something you’d like to discuss?<br class="desktop-break" /> I’d love to hear about it.</p>
+  <GlassButton contact variant="secondary">Let’s talk</GlassButton>
+  <nav class="social-links" aria-label="Professional links">
+    <a href={`mailto:${profile.publicEmail}`}><Icon name="mail" size={18}/>Email</a>
+    {profile.linkedin && <a href={profile.linkedin}><Icon name="linkedin" size={18}/>LinkedIn</a>}
+    <a href={profile.github}><Icon name="github" size={18}/>GitHub</a>
+    <a href={profile.x}><Icon name="x" size={18}/>X</a>
+  </nav>
+</section>

@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import { siJavascript, siReact, siWordpress, siPhp, siDocker, siGithub } from 'simple-icons';
+import avatar from '../assets/harsh-avatar.png';
+import FloatingTechIcon from './FloatingTechIcon.astro';
+import GlassButton from './GlassButton.astro';
+import '../styles/hero.css';
+const technologies = [
+  { icon:siJavascript, color:'#AC8300', position:'javascript', duration:7.6, delay:-1.2 },
+  { icon:siReact, color:'#1688AB', position:'react', duration:8.8, delay:-3.4 },
+  { icon:siWordpress, color:'#21759B', position:'wordpress', duration:9.2, delay:-5.1 },
+  { icon:siPhp, color:'#777BB3', position:'php', duration:8.1, delay:-2.7 },
+  { icon:siDocker, color:'#1686D9', position:'docker', duration:9.8, delay:-6.3 },
+  { icon:siGithub, color:'#37465B', position:'github', duration:8.6, delay:-4.8 },
+];
+---
+<section id="home" class="hero" aria-labelledby="hero-title" data-nav-section tabindex="-1">
+  <div class="hero-copy">
+    <p class="eyebrow">Independent developer · India</p>
+    <div class="hero-greeting">
+      <h1 id="hero-title">Hey, I’m <span>Harsh.</span></h1>
+      <Image class="hero-avatar" src={avatar} alt="Original illustrated avatar of Harsh Tiwari smiling and raising a hand" widths={[160,320,480]} sizes="(max-width: 599px) 104px, (max-width: 899px) 140px, 180px" width={360} format="webp" quality={85} loading="eager" fetchpriority="high" />
+    </div>
+    <p class="hero-description">I’m a web developer building thoughtful digital experiences, connecting clean interfaces with practical systems, integrations, and cloud technologies.</p>
+    <div class="hero-actions">
+      <GlassButton href="#projects">See selected work</GlassButton>
+      <GlassButton contact variant="secondary">Let’s talk</GlassButton>
+    </div>
+  </div>
+  <div class="hero-tech-field" aria-hidden="true">
+    {technologies.map(({icon,color,position,duration,delay})=><FloatingTechIcon path={icon.path} name={icon.title} color={color} position={position} duration={duration} delay={delay} />)}
+  </div>
+</section>
