@@ -1,42 +1,52 @@
 export interface Experience {
-  role: string; organization: string; dates: string; location: string;
+  role: string; organization: string; dates: string; location: string; specialization: string;
   contributions: string[]; technologies: string[]; focus?: boolean;
 }
 export const experiences: Experience[] = [
   {
-    role: 'Independent Web Developer', organization: 'Freelance', dates: 'October 2025 — Present', location: 'Remote',
+    role: 'Web Developer', organization: 'Prague Clinics', dates: 'March 2026 — Present', location: 'Dubai, UAE (Remote)',
+    specialization: 'WordPress, PHP, multilingual development and analytics',
     contributions: [
-      'Develop and maintain production websites for international clients, including European clients, from responsive WordPress websites and landing pages to custom web solutions.',
-      'Build custom functionality with PHP, JavaScript, ACF and AJAX. Connect REST APIs, webhooks, CRMs and third-party services to automated lead-capture and business workflows.',
-      'Implement multilingual websites with English, Arabic (RTL), Russian and Czech content, with responsive interfaces across languages and devices.',
-      'Configure GA4 and Google Tag Manager, including conversion tracking for forms, calls, email, WhatsApp and appointment interactions.',
-      'Handle migrations, redesigns, hosting and ongoing technical support for production websites.',
+      'Build and maintain the clinic’s WordPress site, including a custom PHP theme, ACF field groups and a three-step booking form.',
+      'Maintain content and layouts in English, Arabic, Russian and Czech, including right-to-left (RTL) layouts for Arabic.',
+      'Use Google Tag Manager and GA4 to track social interactions, WhatsApp and email clicks, bookings and contact form submissions.',
+      'Optimized image assets from 6.1 MB to 629 KB, a reduction of about 90%.',
     ],
-    technologies: ['WordPress','PHP','JavaScript','HTML','CSS','ACF','REST APIs','Webhooks','GA4','GTM'],
+    technologies: ['WordPress','PHP','ACF','JavaScript','Multilingual','RTL','GA4','GTM'],
   },
   {
-    role: 'WordPress Developer', organization: 'ZeoMinds Pvt. Ltd.', dates: 'March 2025 — October 2025', location: 'Hyderabad',
+    role: 'Independent Web Developer', organization: 'Freelance', dates: 'October 2025 — Present', location: 'Remote',
+    specialization: 'Client websites',
     contributions: [
-      'Developed responsive WordPress websites and landing pages using PHP, HTML, CSS and JavaScript.',
-      'Customized themes, plugins and page-builder components to match website requirements.',
-      'Implemented CRM integrations, contact forms and third-party services, with attention to user experience and responsive behavior.',
+      'Build and maintain WordPress sites for 13+ small business clients, including theme and plugin customization, hosting and ongoing support.',
+      'Coordinate UX design and system architecture for an early-stage AI platform.',
+    ],
+    technologies: ['WordPress','PHP','JavaScript','Cloud Hosting','UX Design','Integrations'],
+  },
+  {
+    role: 'WordPress Developer', organization: 'Zeominds IT Solutions Pvt Ltd', dates: 'March 2025 — October 2025', location: 'Hyderabad',
+    specialization: 'WordPress and PHP development, UX design and CRM integrations',
+    contributions: [
+      'Developed and maintained responsive WordPress websites and landing pages using PHP, HTML, CSS and JavaScript.',
+      'Customized themes, plugins and page-builder components to meet UX requirements and connected forms to CRMs and third-party services.',
     ],
     technologies: ['WordPress','PHP','JavaScript','HTML','CSS','Elementor','CRM Integrations'],
   },
   {
     role: 'Associate', organization: 'Eternal (Zomato)', dates: 'August 2024 — March 2025', location: 'Hyderabad',
+    specialization: 'Customer experience and data-driven product insights',
     contributions: [
-      'Analyzed customer feedback and user behavior to identify recurring customer issues.',
-      'Communicated insights to improve the product experience and support improvements to operational workflows.',
+      'Analyzed customer feedback and behavioral trends to recommend changes to product features.',
+      'Identified recurring customer issues and shared findings to improve the customer experience and operational workflows.',
     ],
     technologies: ['Customer Experience','Product Insights','Data Analysis'], focus: true,
   },
 ];
 export const skills = [
-  { title: 'Frontend Development', icon: 'code', description: 'Responsive interfaces with HTML, CSS and JavaScript, alongside React and frontend UX.' },
+  { title: 'Frontend Development', icon: 'code', description: 'Responsive interfaces with HTML, CSS, JavaScript and TypeScript, using Astro and React.' },
   { title: 'WordPress & CMS', icon: 'cms', description: 'PHP, ACF, Elementor and WooCommerce. Custom themes and functionality that are easy to manage.' },
   { title: 'APIs & Integrations', icon: 'api', description: 'REST APIs, AJAX and webhooks connecting CRMs, third-party services and payment integrations.' },
-  { title: 'Cloud & DevOps', icon: 'cloud', description: 'AWS, cloud hosting, Docker and Linux, with CI/CD and GitHub Actions for delivery workflows.' },
+  { title: 'Cloud & DevOps', icon: 'cloud', description: 'Cloud architecture and hosting with AWS, Docker and Linux. CI/CD with GitHub Actions and GitHub Pages.' },
   { title: 'Databases', icon: 'database', description: 'Working with MySQL, PostgreSQL and MongoDB as part of web development projects.' },
   { title: 'Analytics & Optimization', icon: 'chart', description: 'GA4, Google Tag Manager, SEO, conversion tracking and website optimization.' },
   { title: 'Automation & Workflows', icon: 'workflow', description: 'Lead capture, contact forms and CRM automation that connect everyday business processes.' },
@@ -44,10 +54,10 @@ export const skills = [
 ] as const;
 export const technologyGroups = [
   { name: 'Development & CMS', items: [
-    ['WordPress','siWordpress'],['PHP','siPhp'],['HTML','siHtml5'],['CSS','siCss'],['JavaScript','siJavascript'],['React','siReact'],['Node.js','siNodedotjs'],['Express.js','siExpress'],['ACF',''],['Elementor','siElementor'],['WooCommerce','siWoocommerce'],['Shopify','siShopify'],
+    ['WordPress','siWordpress'],['PHP','siPhp'],['HTML','siHtml5'],['CSS','siCss'],['JavaScript','siJavascript'],['TypeScript','siTypescript'],['Astro','siAstro'],['React','siReact'],['Node.js','siNodedotjs'],['Express.js','siExpress'],['ACF',''],['Elementor','siElementor'],['WooCommerce','siWoocommerce'],['Shopify','siShopify'],
   ] },
   { name: 'Cloud & delivery', items: [
-    ['AWS',''],['Docker','siDocker'],['Linux','siLinux'],['Git','siGit'],['GitHub','siGithub'],['GitHub Actions','siGithubactions'],
+    ['AWS',''],['Docker','siDocker'],['Linux','siLinux'],['Git','siGit'],['GitHub','siGithub'],['GitHub Actions','siGithubactions'],['GitHub Pages','siGithubpages'],
   ] },
   { name: 'Data & interfaces', items: [
     ['MySQL','siMysql'],['PostgreSQL','siPostgresql'],['MongoDB','siMongodb'],['REST APIs',''],
@@ -84,7 +94,7 @@ export const projects: Project[] = [
     number:'04',title:'Personal Portfolio Website',category:'Personal website · 2023',
     description:'My earlier portfolio, built with HTML, Markdown and Jekyll, maintained through Git and hosted on GitHub Pages with a custom domain.',
     technologies:['HTML','Markdown','Jekyll','Git','GitHub'],art:'portfolio',artTitle:'A place on the internet.',artLabels:['Writing','Projects','Personal'],
-    links:[{label:'View source',href:'https://github.com/harshvarddhantiwari/harshvarddhantiwari.github.io'}],
+    links:[{label:'Live site',href:'https://harshvarddhantiwari.github.io/'},{label:'View source',href:'https://github.com/harshvarddhantiwari/harshvarddhantiwari.github.io'}],
   },
 ];
 export const navigation = [ ['home','Home'],['about','About'],['experience','Experience'],['skills','Skills'],['projects','Projects'],['contact','Contact'] ] as const;

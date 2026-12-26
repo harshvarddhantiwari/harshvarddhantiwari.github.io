@@ -24,10 +24,10 @@ assert.ok(!html.includes('/_astro/portrait.')&&!html.includes('/_astro/harsh.'),
 const social=html.match(/<nav class="social-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert.ok(social,'Social navigation exists');
 assert.equal((social.match(/<a /g)||[]).length,4);
-for(const destination of ['mailto:harshk915@gmail.com','https://www.linkedin.com/in/iharshtiwari/','https://github.com/harshvarddhantiwari','https://x.com/imharshhub'])assert.ok(social.includes(destination));
+for(const destination of ['mailto:harshk915@gmail.com','https://linkedin.com/in/iharshtiwari','https://github.com/harshvarddhantiwari','https://x.com/imharshhub'])assert.ok(social.includes(destination));
 assert.ok(html.includes(`rel="canonical" href="${url.href}"`));
 assert.ok(html.includes(`property="og:url" content="${url.href}"`));
-assert.ok(!html.includes('harshtiwari.codes'));
+assert.doesNotMatch(html, /harshtiwari[.](codes|me)\b/i);
 for(const [,attrs] of html.matchAll(/<a\b([^>]*)>/g))if(/target="_blank"/.test(attrs))assert.ok(/rel="[^"]*noopener/.test(attrs),'New tabs protect opener');
 for(const [,id] of html.matchAll(/(?:aria-labelledby|aria-describedby)="([^"]+)"/g))for(const ref of id.split(' '))assert.ok(html.includes(`id="${ref}"`),'Accessible reference resolves: '+ref);
 // Build validates CSS syntax. This complementary check uses Node built-ins only.

@@ -56,6 +56,7 @@ body {
 }
 
 .desktop-nav {
+  position:relative;
   gap:1px
 }
 
@@ -68,7 +69,7 @@ body {
   white-space:nowrap
 }
 
-.desktop-nav a:hover {
+.desktop-nav a:not([aria-current]):hover {
   background-color:rgba(150,177,217,.1)
 }
 
@@ -81,9 +82,63 @@ body {
   gap:8px
 }
 
-.mobile-menu a.nav-active {
-  background:rgba(150,177,217,.12);
-  font-weight:600
+.site-header [data-section-link] {
+  position:relative;
+  z-index:1
+}
+
+.mobile-menu [aria-current] {font-weight:600}
+
+.nav-indicator {
+  position:absolute;
+  top:0;
+  left:0;
+  pointer-events:none;
+  border-radius:999px;
+  border:1px solid var(--glass-edge);
+  border-bottom-color:var(--glass-bottom);
+  background:linear-gradient(145deg,var(--glass-fill),var(--glass-shade)),var(--glass-fill);
+  background-color:color-mix(in srgb,var(--accent) 13%,var(--glass-fill));
+  box-shadow:inset 0 1px 0 var(--glass-light),0 2px 6px var(--glass-shade);
+  -webkit-backdrop-filter:blur(10px) saturate(145%);
+  backdrop-filter:blur(10px) saturate(145%)
+}
+
+.mobile-menu .nav-indicator {border-radius:13px}
+
+.mobile-menu .menu-preview {
+  position:absolute;
+  top:0;
+  inset-inline:12px;
+  pointer-events:none;
+  border-radius:13px;
+  opacity:0;
+  background:linear-gradient(135deg,var(--glass-fill),var(--glass-shade));
+  background-color:color-mix(in srgb,var(--accent) 12%,transparent);
+  border:1px solid var(--glass-bottom);
+  box-shadow:inset 0 1px 0 var(--glass-fill);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px)
+}
+
+.mobile-menu .menu-preview.visible {opacity:.55}
+.mobile-menu:has([data-preview][aria-current]) .menu-preview {opacity:0}
+
+@media(prefers-reduced-motion:no-preference) {
+  .mobile-menu .menu-preview {transition:opacity 250ms ease}
+  .mobile-menu .menu-preview.moving {
+    transition:opacity 250ms ease,transform 310ms cubic-bezier(.22,.82,.28,1)
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .nav-indicator.gliding {
+    transition:transform 380ms cubic-bezier(.22,.86,.28,1.045),width 340ms ease-out
+  }
+}
+
+@media(forced-colors:active) {
+  .site-header [aria-current] {outline:2px solid Highlight;outline-offset:-3px}
 }
 
 .button {
@@ -220,7 +275,7 @@ body {
   margin-top:17px
 }
 
-.experience-location {
+.experience-specialization, .experience-location {
   font-size:var(--type-caption);
   line-height:1.6;
   color:var(--quiet);
@@ -661,18 +716,14 @@ body {
     padding:12px;
     background:var(--dialog)
   }
-  .mobile-menu>a {
+  .mobile-menu>a[data-section-link] {
     min-height:46px;
     padding:12px 17px;
     display:flex;
-    justify-content:space-between;
+    justify-content:center;
     align-items:center;
     border-radius:13px;
     font-size:14px
-  }
-  .mobile-menu>a>span {
-    font-size:11px;
-    color:var(--quiet)
   }
   .editorial-layout,.experience-entry {
     grid-template-columns:.8fr 1.4fr;
@@ -1006,7 +1057,29 @@ body {
 
 /* Spacious, asymmetric hero; decoration stays outside the reading column. */
 .about-section {margin-top:0}
-.resume-action {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--glass-edge);border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:13px;font-weight:550;white-space:nowrap}
+.resume-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:10px 16px;
+  border:1px solid var(--accent);
+  border-radius:999px;
+  background:var(--primary);
+  color:var(--on-primary);
+  box-shadow:inset 0 1px 0 var(--glass-edge);
+  font-size:13px;
+  font-weight:550;
+  white-space:nowrap
+}
+a.resume-action:any-link {text-decoration:none}
+.resume-action svg {flex-shrink:0}
+@media(hover:hover) and (pointer:fine) {
+  a.resume-action:hover {box-shadow:inset 0 1px 0 var(--glass-light),var(--shadow);border-color:var(--focus)}
+}
+a.resume-action:active {box-shadow:inset 0 0 0 1px currentColor}
+a.resume-action:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
 .resume-pending {cursor:default;position:relative}
 .resume-status {font-size:9px;opacity:.8;font-weight:400}
 .resume-mobile {display:none}
@@ -1018,7 +1091,7 @@ body {
 }
 @media(max-width:1099px) {
  .header-actions>.resume-action {display:none}
- .mobile-menu .resume-mobile {display:flex;margin:8px 4px 4px}
+ .mobile-menu .resume-mobile {display:flex;min-height:48px;font-size:14px;margin:8px 4px 4px}
  .resume-status {margin-left:auto;font-size:11px}
 }
 @media(max-width:899px) {
