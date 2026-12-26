@@ -1,37 +1,94 @@
 ---
 import { profile } from '../data/profile';
+import { contactConfig } from '../lib/contact-delivery';
 import Icon from './Icon.astro';
 import { projectTypes, budgetRanges, budgetCurrency } from '../data/contact';
+const config = contactConfig(import.meta.env.PUBLIC_FORMSPREE_ID,
+  import.meta.env.PUBLIC_CONTACT_ENABLED);
 ---
 <dialog id="contact-dialog" class="contact-dialog glass" aria-labelledby="contact-title" aria-describedby="contact-intro">
   <button type="button" class="dialog-close icon-button" aria-label="Close contact dialog"><Icon name="close" size={20} /></button>
-  <div class="dialog-content">
-  <div class="dialog-heading"><span class="dialog-eyebrow"><span></span> A CONVERSATION STARTS HERE</span><h2 id="contact-title">What are you thinking?</h2><p id="contact-intro">Online submission is disabled. <a style="text-decoration:underline" href={`mailto:${profile.publicEmail}`}>Email me directly</a> to discuss your project. Form details won’t transfer.</p></div>
-  <form id="contact-form" method="dialog" novalidate>
+  <div class="dialog-content" id="contact-entry">
+  <div class="dialog-heading"><span class="dialog-eyebrow"><span></span> A CONVERSATION STARTS HERE</span><h2 id="contact-title">What are you thinking?</h2><p id="contact-intro">{config ? 'Send a project enquiry or ' : 'Online submission is disabled. '}<a style="text-decoration:underline" href={`mailto:${profile.publicEmail}`}>{config ? 'email me directly' : 'Email me directly'}</a>{config ? '.' : ' to discuss your project. Form details won’t transfer.'}</p></div>
+  <form id="contact-form" method="dialog" novalidate data-form-id={config?.id}>
     <fieldset class="contact-fields">
       <legend class="sr-only">Project enquiry details</legend>
       <div class="field-row"><div class="field"><label for="full-name">Full name <span aria-hidden="true">*</span></label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name" aria-describedby="full-name-error" /><span id="full-name-error" class="field-error"></span></div><div class="field"><label for="email-address">Email address <span aria-hidden="true">*</span></label><input id="email-address" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="email-address-error" /><span id="email-address-error" class="field-error"></span></div></div>
       <div class="field-row"><div class="field"><label for="project-type">Project type <span aria-hidden="true">*</span></label><select id="project-type" name="projectType" required aria-describedby="project-type-error"><option value="">Select a project type</option>{projectTypes.map(type=><option value={type}>{type}</option>)}</select><span id="project-type-error" class="field-error"></span></div><div class="field"><label for="budget-range">Budget range <span class="optional">Optional · {budgetCurrency}</span></label><select id="budget-range" name="budget" aria-describedby="budget-hint budget-error"><option value="">Not sure yet</option>{budgetRanges.slice(1).map(range=><option value={range}>{range}</option>)}</select><span id="budget-hint" class="field-hint">Optional estimate in {budgetCurrency}, not a commitment.</span><span id="budget-error" class="field-error"></span></div></div>
       <div class="field"><label for="project-description">Tell me about your project <span aria-hidden="true">*</span></label><textarea id="project-description" name="description" rows="3" required minlength="20" maxlength="4000" placeholder="What would you like to build? A little context goes a long way." aria-describedby="description-hint project-description-error"></textarea><div class="field-foot"><span id="description-hint">20–4,000 characters. Please leave out sensitive information.</span><span id="description-count" aria-hidden="true">0 / 4,000</span></div><span id="project-description-error" class="field-error"></span></div>
     </fieldset>
+    {config && <>
+      <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="field-hint">Formspree processes and stores your enquiry. Please omit sensitive details.</p>
+    </>}
+    <p id="contact-status" role="status" class="field-hint" aria-atomic="true"></p>
     <p id="form-error" class="submission-error" role="alert" hidden></p>
     <div class="form-actions"><button type="submit" class="button button-primary submit-button" disabled>Send enquiry<Icon name="arrow" size={18} /></button></div>
   </form>
   </div>
+  <div class="dialog-content dialog-heading" id="contact-success" hidden>
+    <svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" />
+      <path d="M14 24l7 7 13-14" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <h2 id="success-title" tabindex="-1" aria-describedby="success-description">Thank you for reaching out.</h2>
+    <p id="success-description">Your enquiry has been submitted successfully. I'll be in touch soon.</p>
+    <button type="button" class="button button-secondary glass" id="contact-done">Done</button>
+  </div>
 </dialog>
+<style is:global>
+  #contact-status:not(:empty) {margin-top:10px}
+  #contact-form[aria-busy="true"] .submit-button {cursor:wait}
+  #contact-success {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    padding:clamp(32px,6vw,44px) 22px;
+  }
+  #contact-success > * {flex-shrink:0}
+  #contact-success svg {color:var(--accent);margin-bottom:18px}
+  #contact-success h2 {text-wrap:balance}
+  #contact-success p {max-width:38ch;text-wrap:balance}
+  #contact-done {margin-top:24px;justify-content:center}
+  @media (prefers-reduced-motion:no-preference) {
+    #contact-success:not([hidden]) {animation:confirmation-in 250ms ease-out}
+    #contact-success:not([hidden]) svg {animation:confirmation-check 320ms ease-out both}
+  }
+  @keyframes confirmation-in {from {opacity:0;transform:translateY(5px)}}
+  @keyframes confirmation-check {from {opacity:0;transform:scale(.86)}}
+</style>
 <script>
+  import { contactConfig, createDelivery, feedback } from '../lib/contact-delivery';
+  import { setConfirmation } from '../lib/contact-confirmation';
   import { validateContactField, type ContactField } from '../lib/contact-validation';
   const dialog=document.querySelector<HTMLDialogElement>('#contact-dialog')!;
   const form=document.querySelector<HTMLFormElement>('#contact-form')!;
   const errorBox=form.querySelector<HTMLElement>('#form-error')!;
-  const controls=Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]'));
+  const controls=Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('.contact-fields [name]'));
+  const submit = form.querySelector<HTMLButtonElement>('.submit-button')!;
+  const fields = form.querySelector('fieldset')!;
+  const status = form.querySelector<HTMLElement>('#contact-status')!;
+  const config = contactConfig(form.dataset.formId, 'true');
+  const deliver = createDelivery(config);
+  let pending = false;
+  const success = dialog.querySelector<HTMLElement>('#contact-success')!;
+  function showConfirmation(visible: boolean) {
+    setConfirmation(dialog, visible);
+  }
+  success.querySelector('#contact-done')!.addEventListener('click', () => dialog.close());
+
+  function error(message: string) {
+    errorBox.textContent = message;
+    errorBox.hidden = !message;
+  }
   let trigger:HTMLElement | null=null;
   function reset() {
     form.reset(); errorBox.hidden=true; errorBox.textContent='';
     dialog.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
     dialog.querySelectorAll('.field-error').forEach(e=>e.textContent='');
     document.querySelector('#description-count')!.textContent='0 / 4,000';
-    dialog.querySelector<HTMLElement>('.dialog-content')!.scrollTop=0;
+    dialog.querySelector<HTMLElement>('#contact-entry')!.scrollTop=0;
   }
   document.querySelectorAll<HTMLButtonElement>('[data-contact-open]').forEach(button=>{
     button.disabled=false;
@@ -39,13 +96,22 @@ import { projectTypes, budgetRanges, budgetCurrency } from '../data/contact';
       if(dialog.open)return;
       trigger=button.closest('#mobile-menu') ? document.querySelector<HTMLElement>('.menu-toggle') : button;
       document.dispatchEvent(new CustomEvent('contact:open'));
-      reset(); dialog.showModal(); document.documentElement.classList.add('dialog-open');
+      if (!success.hidden) showConfirmation(false);
+      dialog.showModal();
+      submit.disabled = !config || pending;
+      document.documentElement.classList.add('dialog-open');
       dialog.querySelector<HTMLAnchorElement>('#contact-intro a')!.focus();
     });
   });
   dialog.querySelector('.dialog-close')!.addEventListener('click',()=>dialog.close());
   // Native dialog handles Escape and inert background; keep explicit keyboard wrapping.
-  dialog.addEventListener('close',()=>{document.documentElement.classList.remove('dialog-open');reset();trigger?.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{
+    if (dialog.open) return;
+    document.documentElement.classList.remove('dialog-open');
+    showConfirmation(false);
+    submit.disabled=true;
+    trigger?.focus({preventScroll:true});
+  });
   dialog.addEventListener('keydown',event=>{
     if(event.key!=='Tab')return;
     const targets=Array.from(dialog.querySelectorAll<HTMLElement>('button,input,select,textarea,a[href],[tabindex="0"]')).filter(e=>!e.matches(':disabled')&&e.getClientRects().length>0);
@@ -62,18 +128,42 @@ import { projectTypes, budgetRanges, budgetCurrency } from '../data/contact';
   }
   controls.forEach(control=>{
     control.addEventListener('blur',()=>mark(control));
-    control.addEventListener('input',()=>{if(control.hasAttribute('aria-invalid'))mark(control);errorBox.hidden=true;});
+    control.addEventListener('input',()=>{if(control.hasAttribute('aria-invalid'))mark(control);error('');});
     control.addEventListener('change',()=>{if(control.hasAttribute('aria-invalid'))mark(control);});
   });
   form.querySelector<HTMLTextAreaElement>('#project-description')!.addEventListener('input',event=>{
     document.querySelector('#description-count')!.textContent=`${(event.target as HTMLTextAreaElement).value.length.toLocaleString()} / 4,000`;
   });
-  // Defense in depth for implicit/programmatic submission. No endpoint or network transport exists.
-  form.addEventListener('submit',event=>{
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    const invalid=controls.filter(control=>!mark(control));
-    errorBox.hidden=false;
-    errorBox.textContent=invalid.length ? 'Please check the highlighted fields.' : 'Online enquiries are unavailable. Please use the email link to get in touch.';
-    if(invalid.length)invalid[0].focus();else {errorBox.tabIndex=-1;errorBox.focus();}
+    if (pending || !success.hidden) return;
+    if (!config) return error(feedback.unavailable);
+    const invalid = controls.filter(control => !mark(control));
+    if (invalid.length) {
+      error(feedback.invalid);
+      invalid[0].focus();
+      return;
+    }
+    const data = new FormData(form);
+    pending = true;
+    fields.disabled = submit.disabled = true;
+    form.setAttribute('aria-busy','true');
+    submit.firstChild!.textContent = 'Submitting…';
+    status.textContent = 'Submitting your enquiry…';
+    error('');
+    const result = await deliver(data, reset);
+    pending = false;
+    fields.disabled = submit.disabled = false;
+    form.removeAttribute('aria-busy');
+    submit.firstChild!.textContent = 'Send enquiry';
+    status.textContent = '';
+    if (result === 'busy') return;
+    if (result === 'accepted') {
+      if (dialog.open) showConfirmation(true);
+    } else {
+      error(feedback[result]);
+      errorBox.tabIndex = -1;
+      if (dialog.open) errorBox.focus();
+    }
   });
 </script>

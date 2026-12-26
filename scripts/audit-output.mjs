@@ -11,6 +11,14 @@ assert.ok(!/id="budget-range"[^>]*required/.test(html),'Budget stays optional');
 assert.match(html,/<button[^>]*type="submit"[^>]*disabled[^>]*>Send enquiry/);
 const dialog=html.match(/<dialog\b[^>]*id="contact-dialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
 assert.ok(dialog,'Contact dialog exists');
+const configured = dialog.includes('data-form-id=');
+if (configured) {
+  assert.match(dialog, /data-form-id="[a-z0-9]{8}"/);
+  assert.match(dialog, /name="_gotcha" hidden tabindex="-1" autocomplete="off" aria-hidden="true"/);
+}
+assert.equal(dialog.includes('Online submission is disabled.'), !configured);
+assert.equal(dialog.includes('name="_gotcha"'), configured);
+assert.equal(dialog.includes('Formspree processes'), configured);
 for(const phrase of ['Fields marked * are required. Budget is optional.','Online enquiries are currently unavailable.','The tools I use across different parts of development.'])assert.ok(!text.includes(phrase),'Removed text absent: '+phrase);
 assert.ok(dialog.includes('mailto:harshk915@gmail.com')&&!dialog.includes('contact-email-link')&&!dialog.includes('contact-availability'),'No redundant popup links/banner');
 assert.match(dialog,/Optional · USD/);
@@ -48,5 +56,5 @@ const sensitive=[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/\bAKIA[0-9
 let hits=0;
 for(const file of files.filter(f=>/\.(html|css|js|json|txt|svg)$/.test(f))){const source=await readFile(file,'utf8');if(sensitive.some(pattern=>pattern.test(source)))hits++;}
 assert.equal(hits,0,'Secret-pattern matches (values are never printed)');
-console.log('PASS: clean UI, disabled submission, four socials, USD, SEO URLs, accessible references, CSS declarations, publication boundary and secret-pattern scan.');
+console.log('PASS: clean UI, guarded submission, four socials, USD, SEO URLs, accessible references, CSS declarations, publication boundary and secret-pattern scan.');
 console.log('NOT RUN: browser interactions, visual rendering, assistive technology, Lighthouse and live delivery.');

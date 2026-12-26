@@ -7,7 +7,8 @@ const html = await readFile('dist/index.html', 'utf8');
 const hashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
   .filter(([, attributes, content]) => !/\bsrc=/.test(attributes) && content.trim())
   .map(([, , content]) => `'sha256-${createHash('sha256').update(content).digest('base64')}'`);
-const csp = `default-src 'self'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`;
+const configured = html.includes('data-form-id=');
+const csp = `default-src 'self'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'none'; connect-src 'self'${configured ? ' https://formspree.io' : ''}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`;
 if (!publish) await writeFile('dist/_headers', `/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ${csp}\n`);
 assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Exactly one primary heading');
 assert.equal((html.match(/<section\b/g) || []).length, 6, 'Six homepage sections');

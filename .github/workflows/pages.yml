@@ -36,6 +36,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          PUBLIC_FORMSPREE_ID: ${{ vars.PUBLIC_FORMSPREE_ID }}
+          PUBLIC_CONTACT_ENABLED: ${{ vars.PUBLIC_CONTACT_ENABLED }}
       - run: npm run audit:output
       - uses: actions/upload-pages-artifact@v4
         with:

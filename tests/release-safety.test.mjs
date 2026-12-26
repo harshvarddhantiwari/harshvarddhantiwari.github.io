@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
-test('contact UI is unavailable by default with no simulated or network transport',async()=>{
+test('contact UI starts disabled and delegates transport only to the guarded delivery module',async()=>{
   const source=await read('src/components/ContactDialog.astro');
   assert.match(source,/<form[^>]*method="dialog"/);
   assert.match(source,/<button[^>]*type="submit"[^>]*disabled[^>]*>Send enquiry/);
