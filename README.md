@@ -68,8 +68,6 @@ If you’re deploying a fork, update the repository and hostname checks in the w
 
 I self-host Geist and Geist Mono under the [SIL Open Font License](public/fonts/OFL.txt). Technology icons come from [Simple Icons](https://simpleicons.org/). The marks belong to their respective owners.
 
-The original site used [portfolYOU](https://github.com/yousinix/portfolYOU) by Youssef Raafat. Its [MIT license and copyright notice](LICENSE) are preserved in this repository.
-
 ---
 
 Designed, developed and maintained by **Harshvarddhan Tiwari**.
